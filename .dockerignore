@@ -1,0 +1,6 @@
+.git
+.refact
+build
+target
+nbproject/private
+*.log
