@@ -118,7 +118,7 @@ public class HomeView extends VerticalLayout {
 
     private static Anchor actionLink(String label, String href, boolean primary) {
         Anchor link = new Anchor(href, label);
-        link.addClassName(primary ? "action-link action-primary" : "action-link action-secondary");
+        link.addClassNames("action-link", primary ? "action-primary" : "action-secondary");
         return link;
     }
 }
