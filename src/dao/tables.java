@@ -11,7 +11,7 @@ public class tables {
                 + "id INT AUTO_INCREMENT PRIMARY KEY,"
                 + "name VARCHAR(200) NOT NULL,"
                 + "email VARCHAR(200) NOT NULL UNIQUE,"
-                + "mobileNumber VARCHAR(10),"
+                + "mobileNumber VARCHAR(20),"
                 + "address VARCHAR(200),"
                 + "password VARCHAR(200) NOT NULL,"
                 + "securityQuestion VARCHAR(200),"
@@ -23,6 +23,7 @@ public class tables {
             }
             try (Statement statement = connection.createStatement()) {
                 statement.execute(userTable);
+                statement.execute("ALTER TABLE user MODIFY mobileNumber VARCHAR(20)");
             }
         }
         billDao.initializeSchema();

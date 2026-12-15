@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Locale;
 import model.PasswordUtil;
 import model.user;
 
@@ -19,7 +20,7 @@ public class userDao {
             statement.setString(4, account.getAddress());
             statement.setString(5, PasswordUtil.hash(account.getPassword()));
             statement.setString(6, account.getSecurityQuestion());
-            statement.setString(7, account.getAnswer());
+            statement.setString(7, PasswordUtil.hash(normalizeAnswer(account.getAnswer())));
             statement.setString(8, "true");
             statement.executeUpdate();
         }
@@ -70,14 +71,33 @@ public class userDao {
     }
 
     public static boolean resetPassword(String email, String answer, String newPassword) throws SQLException {
-        String query = "UPDATE user SET password=? WHERE email=? AND answer=?";
+        String storedAnswer;
         try (Connection connection = getConnection();
-                PreparedStatement statement = connection.prepareStatement(query)) {
-            statement.setString(1, PasswordUtil.hash(newPassword));
-            statement.setString(2, email);
-            statement.setString(3, answer);
-            return statement.executeUpdate() == 1;
+                PreparedStatement lookup = connection.prepareStatement(
+                        "SELECT answer FROM user WHERE email=?")) {
+            lookup.setString(1, email);
+            try (ResultSet result = lookup.executeQuery()) {
+                if (!result.next()) {
+                    return false;
+                }
+                storedAnswer = result.getString("answer");
+            }
+            if (!PasswordUtil.matches(normalizeAnswer(answer), storedAnswer)) {
+                return false;
+            }
+            try (PreparedStatement update = connection.prepareStatement(
+                    "UPDATE user SET password=?,answer=? WHERE email=? AND answer=?")) {
+                update.setString(1, PasswordUtil.hash(newPassword));
+                update.setString(2, PasswordUtil.hash(normalizeAnswer(answer)));
+                update.setString(3, email);
+                update.setString(4, storedAnswer);
+                return update.executeUpdate() == 1;
+            }
         }
+    }
+
+    private static String normalizeAnswer(String answer) {
+        return answer == null ? "" : answer.trim().toLowerCase(Locale.ROOT);
     }
 
     private static Connection getConnection() throws SQLException {

@@ -127,6 +127,28 @@ public class billDao {
         return lines;
     }
 
+    public static List<CafeBill.Line> getLines(long billId, String userEmail) throws SQLException {
+        String query = "SELECT i.item_name,i.category,i.unit_price,i.quantity "
+                + "FROM cafe_bill_item i JOIN cafe_bill b ON b.bill_id=i.bill_id "
+                + "WHERE i.bill_id=? AND b.user_email=? ORDER BY i.bill_item_id";
+        List<CafeBill.Line> lines = new ArrayList<CafeBill.Line>();
+        try (Connection connection = getConnection();
+                PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setLong(1, billId);
+            statement.setString(2, userEmail);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    lines.add(new CafeBill.Line(
+                            result.getString("item_name"),
+                            result.getString("category"),
+                            result.getBigDecimal("unit_price"),
+                            result.getInt("quantity")));
+                }
+            }
+        }
+        return lines;
+    }
+
     private static BigDecimal totalOf(List<CafeBill.Line> lines) {
         BigDecimal total = BigDecimal.ZERO;
         for (CafeBill.Line line : lines) {

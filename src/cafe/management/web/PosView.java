@@ -52,7 +52,7 @@ public class PosView extends VerticalLayout implements BeforeEnterObserver {
     private final Map<Product, Integer> cart = new LinkedHashMap<>();
     private final TextField search = new TextField("Search menu");
     private final ComboBox<String> category = new ComboBox<>("Category");
-    private final VerticalLayout menuCards = new VerticalLayout();
+    private final FlexLayout menuCards = new FlexLayout();
     private final Grid<CartRow> cartGrid = new Grid<>();
     private final Grid<CafeBill> billsGrid = new Grid<>();
     private final VerticalLayout orderPage = new VerticalLayout();
@@ -64,14 +64,17 @@ public class PosView extends VerticalLayout implements BeforeEnterObserver {
     private String email;
 
     public PosView() {
+        addClassName("pos-page");
         setSizeFull();
         setPadding(true);
         setSpacing(true);
 
         HorizontalLayout header = new HorizontalLayout();
+        header.addClassName("pos-header");
         header.setWidthFull();
         header.setAlignItems(FlexComponent.Alignment.CENTER);
         H2 brand = new H2("Brew & Bean");
+        brand.addClassName("pos-brand");
         brand.getStyle().set("margin", "0");
         Button signOut = new Button("Sign out", event -> {
             VaadinSession.getCurrent().setAttribute(String.class, null);
@@ -111,14 +114,15 @@ public class PosView extends VerticalLayout implements BeforeEnterObserver {
         search.addValueChangeListener(event -> renderMenu());
         category.addValueChangeListener(event -> renderMenu());
 
-        menuCards.setPadding(false);
-        menuCards.setSpacing(true);
+        menuCards.setFlexWrap(FlexLayout.FlexWrap.WRAP);
+        menuCards.addClassName("menu-grid");
         Scroller menuScroller = new Scroller(menuCards);
         menuScroller.setSizeFull();
         menuScroller.setMinHeight("280px");
         menuScroller.setMaxHeight("66vh");
 
         VerticalLayout menuPanel = new VerticalLayout(new H3("Menu"), search, category, menuScroller);
+        menuPanel.addClassName("menu-panel");
         menuPanel.setWidth("60%");
         menuPanel.setMinWidth("330px");
         menuPanel.setPadding(false);
@@ -126,6 +130,7 @@ public class PosView extends VerticalLayout implements BeforeEnterObserver {
 
         configureCart();
         VerticalLayout cartPanel = buildCartPanel();
+        cartPanel.addClassName("cart-panel");
         cartPanel.setWidth("40%");
         cartPanel.setMinWidth("320px");
         cartPanel.setPadding(true);
@@ -167,7 +172,9 @@ public class PosView extends VerticalLayout implements BeforeEnterObserver {
         Button checkout = new Button("Create bill", event -> createBill());
         checkout.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         checkout.setWidthFull();
-        return new VerticalLayout(title, cartGrid, itemActions, totalRow, checkout);
+        VerticalLayout panel = new VerticalLayout(title, cartGrid, itemActions, totalRow, checkout);
+        panel.addClassName("cart-content");
+        return panel;
     }
 
     private void configureBillsPage() {
@@ -183,6 +190,7 @@ public class PosView extends VerticalLayout implements BeforeEnterObserver {
         Button viewBill = new Button("View receipt", event -> viewSelectedBill());
         Button refresh = new Button("Refresh", event -> refreshBills());
         billsPage.setPadding(false);
+        billsPage.addClassName("bills-page");
         billsPage.add(title, billsGrid, new HorizontalLayout(viewBill, refresh));
     }
 
@@ -208,6 +216,7 @@ public class PosView extends VerticalLayout implements BeforeEnterObserver {
                 continue;
             }
             VerticalLayout content = new VerticalLayout();
+            content.addClassName("menu-card-content");
             content.setPadding(true);
             content.setSpacing(true);
             HorizontalLayout top = new HorizontalLayout();
@@ -225,10 +234,7 @@ public class PosView extends VerticalLayout implements BeforeEnterObserver {
             add.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
             content.add(top, new Paragraph(product.category()), add);
             Div card = new Div(content);
-            card.setWidthFull();
-            card.getStyle().set("border", "1px solid var(--lumo-contrast-20pct)");
-            card.getStyle().set("border-radius", "var(--lumo-border-radius-m)");
-            card.getStyle().set("background-color", "var(--lumo-base-color)");
+            card.addClassName("menu-card");
             menuCards.add(card);
         }
         if (menuCards.getComponentCount() == 0) {
@@ -319,7 +325,7 @@ public class PosView extends VerticalLayout implements BeforeEnterObserver {
             return;
         }
         try {
-            showReceipt(bill.getId(), billDao.getLines(bill.getId()), bill.getCreatedAt());
+            showReceipt(bill.getId(), billDao.getLines(bill.getId(), email), bill.getCreatedAt());
         } catch (SQLException ex) {
             LOGGER.error("Could not load cafe receipt #{} for account {}.", bill.getId(), email, ex);
             Notification.show("The selected receipt could not be loaded.");

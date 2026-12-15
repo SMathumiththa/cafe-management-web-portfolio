@@ -4,6 +4,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -17,7 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@Route("")
+@Route("login")
 public class LoginView extends VerticalLayout {
     private static final Logger LOGGER = LoggerFactory.getLogger(LoginView.class);
     private final CafeUserService users;
@@ -27,18 +28,22 @@ public class LoginView extends VerticalLayout {
     @Autowired
     public LoginView(CafeUserService users) {
         this.users = users;
+        addClassName("auth-page");
         setSizeFull();
         setAlignItems(FlexComponent.Alignment.CENTER);
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
 
         VerticalLayout card = new VerticalLayout();
+        card.addClassName("auth-card");
         card.setMaxWidth("420px");
         card.setWidthFull();
         card.setPadding(true);
         card.setSpacing(true);
 
-        H1 title = new H1("Cafe Management");
-        Paragraph subtitle = new Paragraph("Sign in to take orders and manage bills.");
+        Anchor home = new Anchor("/", "Brew & Bean");
+        home.addClassName("auth-brand");
+        H1 title = new H1("Welcome back");
+        Paragraph subtitle = new Paragraph("Sign in to take orders and manage your bills.");
         email.setWidthFull();
         email.setClearButtonVisible(true);
         password.setWidthFull();
@@ -50,7 +55,7 @@ public class LoginView extends VerticalLayout {
         Button createAccount = new Button("Create account", event -> getUI().ifPresent(
                 ui -> ui.navigate(RegisterView.class)));
         createAccount.setWidthFull();
-        card.add(title, subtitle, email, password, signIn, createAccount);
+        card.add(home, title, subtitle, email, password, signIn, createAccount);
         add(card);
     }
 

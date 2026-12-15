@@ -1,6 +1,6 @@
 # Cafe Management Web
 
-This Java-only browser application uses Vaadin for the interface and reuses the cafe system's Java/MySQL data layer. The browser UI is built in Java; no hand-written HTML or CSS is needed.
+This Java-only browser application uses Vaadin for the interface and reuses the cafe system's Java/MySQL data layer. It opens on a responsive public cafe landing page, with sign-in, registration, point-of-sale ordering, and bill/receipt history.
 
 ## Requirements
 
@@ -8,7 +8,7 @@ This Java-only browser application uses Vaadin for the interface and reuses the 
 - Maven 3.9+
 - MySQL with an existing database named `cms`
 
-The app creates the `user`, `cafe_bill`, and `cafe_bill_item` tables on startup. It does not create the MySQL database itself.
+The app creates the `user`, `cafe_bill`, and `cafe_bill_item` tables on startup and updates the registered mobile-number column to support international numbers. It does not create the MySQL database itself.
 
 ## Run locally
 
@@ -21,7 +21,7 @@ $env:DB_PASSWORD = "your-mysql-password"
 mvn spring-boot:run
 ```
 
-Open `http://localhost:8080`. `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` default to a local MySQL setup if omitted. The server uses the host-provided `PORT` value when deploying.
+Open `http://localhost:8080` for the public home page. Sign in at `/login`, register at `/register`, and open the protected order and bills area at `/pos`. `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` default to a local MySQL setup if omitted. The server uses the host-provided `PORT` value when deploying.
 
 ## Deploy
 

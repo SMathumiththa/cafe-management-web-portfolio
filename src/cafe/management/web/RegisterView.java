@@ -4,6 +4,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -33,11 +34,13 @@ public class RegisterView extends VerticalLayout {
     @Autowired
     public RegisterView(CafeUserService users) {
         this.users = users;
+        addClassName("auth-page");
         setSizeFull();
         setAlignItems(FlexComponent.Alignment.CENTER);
         setJustifyContentMode(FlexComponent.JustifyContentMode.CENTER);
 
         VerticalLayout card = new VerticalLayout();
+        card.addClassName("auth-card");
         card.setMaxWidth("480px");
         card.setWidthFull();
         card.setPadding(true);
@@ -50,7 +53,7 @@ public class RegisterView extends VerticalLayout {
         email.setWidthFull();
         email.setMaxLength(200);
         mobile.setWidthFull();
-        mobile.setMaxLength(10);
+        mobile.setMaxLength(20);
         address.setWidthFull();
         address.setMaxLength(200);
         password.setWidthFull();
@@ -69,7 +72,9 @@ public class RegisterView extends VerticalLayout {
         Button back = new Button("Back to sign in", event -> getUI().ifPresent(
                 ui -> ui.navigate(LoginView.class)));
         back.setWidthFull();
-        card.add(title, subtitle, name, email, mobile, address, password,
+        Anchor home = new Anchor("/", "Brew & Bean");
+        home.addClassName("auth-brand");
+        card.add(home, title, subtitle, name, email, mobile, address, password,
                 securityQuestion, answer, create, back);
         add(card);
     }
